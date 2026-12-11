@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f1d17"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Emberfall Sagas</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head><body>
+<canvas id="cv"></canvas>
+<div id="ovg" class="ov" aria-hidden="true"></div><div id="odusk" class="ov" aria-hidden="true"></div><div id="ovig" class="ov" aria-hidden="true"></div><div id="ohurt" class="ov" aria-hidden="true"></div>
+<div id="hud" hidden>
+ <div id="top">
+  <div class="uf panel" id="pf"><canvas id="ppor" width="96" height="96"></canvas><div class="nm"><b id="pn">Hero</b><span>Lv <span id="plv">1</span></span></div><div class="bar" id="php" style="--c:linear-gradient(#e0533d,#9a2a20)"><i></i><span></span></div><div class="bar" id="pres"><i></i><span></span></div></div>
+  <div class="uf panel" id="hf" hidden title="Your hireling: tap for gear and tactics"><canvas id="hfpor" width="96" height="96"></canvas><div class="nm"><b id="hfn"></b><span id="hflv"></span></div><div class="bar" id="hfhp" style="--c:linear-gradient(#5ac06a,#2a7a3a)"><i></i><span></span></div></div>
+  <div class="uf panel" id="tf" hidden><canvas id="tpor" width="96" height="96"></canvas><div class="nm"><b id="tn"></b><span id="tlv"></span></div><div class="bar" id="thp" style="--c:linear-gradient(#e0533d,#9a2a20)"><i></i><span></span></div><div class="tag" id="ttag"></div></div>
+ </div>
+ <div id="buffs"></div>
+ <div id="chat" aria-label="Chat log, tap to open"></div>
+ <div id="rt">
+  <div id="menu">
+   <button class="mb" id="bBag" aria-label="Pack and gear"><svg viewBox="0 0 48 48"><path d="M10 18H38L40 42H8Z" fill="#c9a26b"/><path d="M17 18C17 9 31 9 31 18" stroke="#c9a26b" stroke-width="3.5" fill="none"/><path d="M18 26H30" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/></svg></button>
+   <button class="mb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 48 48"><path d="M9 14H39M9 24H39M9 34H39" stroke="#f2c14e" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="panel" id="mmw" aria-label="Minimap, tap to enlarge"><div id="zn">Hearthmoor</div><canvas id="mm"></canvas></div>
+ </div>
+ <div class="panel" id="qt" aria-label="Quest tracker, tap for the quest log"></div>
+ <div id="err"></div>
+ <div id="banner"><b id="bt"></b><span id="bs"></span></div>
+ <div class="panel" id="cast" hidden><i id="castf"></i><span id="castn"></span></div>
+ <div id="stick"><i></i></div>
+ <div id="pad"><div id="bar"></div><button id="act" hidden><b id="actl">Talk</b><small id="actn"></small></button></div>
+ <div class="bar" id="xpb" style="--c:linear-gradient(#a57ff0,#6a3fc0)"><i></i><span></span></div>
+ <div class="panel" id="tip" hidden></div>
+ <div class="panel side" id="bags" hidden><div class="sh"><h3>Pack and gear</h3><button class="x" data-act="closebags" aria-label="Close">×</button></div><div id="eq"></div><div id="st"></div><div id="bg"></div><div id="sel"></div><div id="gold"></div></div>
+ <div class="panel side" id="dlg" hidden></div>
+ <div class="panel side" id="qlog" hidden></div>
+ <div class="panel side" id="prof" hidden></div>
+ <div class="panel side" id="tal" hidden></div>
+ <div class="panel side" id="lore" hidden></div>
+ <div class="panel side" id="book" hidden></div>
+ <div class="panel side" id="walk" hidden></div>
+ <div class="panel side" id="tree" hidden></div>
+ <div class="panel" id="warn" hidden></div>
+ <div id="cds" aria-label="Abilities recharging"></div>
+ <button id="chatMin" aria-label="Minimize chat">–</button>
+ <div class="panel side" id="ach" hidden></div>
+ <div class="panel side" id="cur" hidden></div>
+ <div class="panel side" id="hgr" hidden></div>
+ <div class="panel side" id="best" hidden></div>
+ <div class="panel side" id="set" hidden></div>
+ <div class="panel" id="tut" hidden></div>
+ <div id="toast" hidden></div>
+ <div class="panel side" id="msheet" hidden><div class="sh"><h3>Menu</h3><button class="x" id="mClose" aria-label="Close">×</button></div>
+  <div class="mgrid">
+   <button id="mPack"><svg viewBox="0 0 48 48"><path d="M10 18H38L40 42H8Z" fill="#c9a26b"/><path d="M17 18C17 9 31 9 31 18" stroke="#c9a26b" stroke-width="3.5" fill="none"/></svg>Pack</button>
+   <button id="bLog"><svg viewBox="0 0 48 48"><path d="M12 6H34L38 10V42H12Z" fill="#e8dcc0"/><path d="M17 16H32M17 23H32M17 30H27" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/></svg>Quests</button>
+   <button id="bProf"><svg viewBox="0 0 48 48"><path d="M10 38L28 20" stroke="#c9a26b" stroke-width="5" stroke-linecap="round"/><path d="M22 10L38 26L32 32L16 16Z" fill="#9aa2ac"/></svg>Professions</button>
+   <button id="bRune"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="#9fe8ff" stroke-width="3"/><path d="M24 13L15 24H20V34H28V24H33Z" fill="#9fe8ff"/></svg>Return home<span class="cd"></span></button>
+   <button id="bBook"><svg viewBox="0 0 48 48"><path d="M10 8H34C37 8 38 10 38 12V42H14C11 42 10 40 10 38Z" fill="#6a3a8a"/><path d="M14 8V42" stroke="#3a1a4a" stroke-width="3"/><circle cx="26" cy="22" r="6" fill="#ffd86b"/><path d="M26 12V16M26 28V32M16 22H20M32 22H36" stroke="#ffd86b" stroke-width="2.5"/></svg>Spellbook</button>
+   <button id="bTal"><svg viewBox="0 0 48 48"><path d="M24 6L28.5 19H42L31 27L35 41L24 32L13 41L17 27L6 19H19.5Z" fill="#f2c14e"/></svg>Talents</button>
+   <button id="bLore"><svg viewBox="0 0 48 48"><path d="M8 10C16 8 20 9 24 13C28 9 32 8 40 10V38C32 36 28 37 24 41C20 37 16 36 8 38Z" fill="#c9a26b"/><path d="M24 13V41" stroke="#6b4a2a" stroke-width="2.5"/><circle cx="16" cy="22" r="3" fill="#c9a0ff"/><circle cx="32" cy="22" r="3" fill="#7fe8ff"/></svg>Guardians</button>
+   <button id="bAch"><svg viewBox="0 0 48 48"><path d="M14 8H34V20C34 27 29 31 24 31C19 31 14 27 14 20Z" fill="#f2c14e"/><path d="M14 12H7C7 20 11 23 15 23M34 12H41C41 20 37 23 33 23" stroke="#f2c14e" stroke-width="3" fill="none"/><path d="M20 31H28V36H33V41H15V36H20Z" fill="#c9a26b"/></svg>Achievements</button>
+   <button id="bCur"><svg viewBox="0 0 48 48"><path d="M8 40L24 8L40 40Z" fill="#8a5ac8"/><circle cx="24" cy="8" r="4" fill="#ffd86b"/><circle cx="17" cy="30" r="3" fill="#ffd86b"/><circle cx="29" cy="25" r="3" fill="#ffd86b"/></svg>Curios</button>
+   <button id="bRide"><svg viewBox="0 0 48 48"><path d="M10 30C10 22 16 18 26 18L34 10L36 18C40 20 40 26 36 28V40H32V32H18V40H14V32C11 32 10 31 10 30Z" fill="#c9a26b"/></svg>Mount</button>
+   <button id="bBest"><svg viewBox="0 0 48 48"><path d="M10 8H36C38 8 39 9 39 11V42H13C11 42 10 41 10 39Z" fill="#7a3a2a"/><path d="M14 8V42" stroke="#4a1a10" stroke-width="3"/><path d="M20 20C22 15 30 15 32 20C33 24 30 28 26 30C22 28 19 24 20 20Z" fill="#e8dcc0"/><circle cx="24" cy="21" r="1.6" fill="#4a1a10"/><circle cx="28" cy="21" r="1.6" fill="#4a1a10"/></svg>Bestiary</button>
+   <button id="bPhoto"><svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="26" rx="4" fill="#cfc6b0"/><path d="M16 14L19 9H29L32 14Z" fill="#cfc6b0"/><circle cx="24" cy="27" r="8" fill="#3a3a30"/><circle cx="24" cy="27" r="4.5" fill="#8ab0f0"/></svg>Photo mode</button>
+   <button id="bWalk"><svg viewBox="0 0 48 48"><path d="M10 8H34L38 12V40H10Z" fill="#c9a26b"/><path d="M34 8V12H38" fill="#8a6a45"/><path d="M15 17H33M15 23H33M15 29H28" stroke="#6b4a2a" stroke-width="2.5" stroke-linecap="round"/><path d="M30 30L36 36L40 30" stroke="#e0533d" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Walkthrough</button>
+   <button id="bTut"><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="13" fill="#c9a26b"/><circle cx="24" cy="26" r="8" fill="#e8dcc0"/><circle cx="24" cy="26" r="3" fill="#e0533d"/><path d="M24 26L40 8" stroke="#6b4a2a" stroke-width="3"/></svg>Training</button>
+   <button id="bSet"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7" fill="none" stroke="#cfc6b0" stroke-width="4"/><path d="M24 6V12M24 36V42M6 24H12M36 24H42M11 11L15 15M33 33L37 37M37 11L33 15M15 33L11 37" stroke="#cfc6b0" stroke-width="4" stroke-linecap="round"/></svg>Settings</button>
+   <button id="mChat"><svg viewBox="0 0 48 48"><path d="M8 10H40V32H22L13 40V32H8Z" fill="#cfc6b0"/><path d="M14 18H34M14 25H28" stroke="#3a3a30" stroke-width="3" stroke-linecap="round"/></svg>Chat log</button>
+   <button id="bHelp"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#f2c14e" stroke-width="3"/><path d="M18 19C18 12 30 12 30 19C30 24 24 24 24 29M24 34V36" stroke="#f2c14e" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>Controls</button>
+   <button id="mZo"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="12" fill="none" stroke="#cfc6b0" stroke-width="3.5"/><path d="M30 30L41 41M15 21H27" stroke="#cfc6b0" stroke-width="4" stroke-linecap="round"/></svg>Zoom out</button>
+   <button id="mZi"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="12" fill="none" stroke="#cfc6b0" stroke-width="3.5"/><path d="M30 30L41 41M15 21H27M21 15V27" stroke="#cfc6b0" stroke-width="4" stroke-linecap="round"/></svg>Zoom in</button>
+   <button id="mFull"><svg viewBox="0 0 48 48"><path d="M8 18V8H18M30 8H40V18M40 30V40H30M18 40H8V30" stroke="#cfc6b0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>Full screen</button>
+  </div>
+  <p class="rw touch-only">Hold any ability button to read what it does. Tap the minimap to enlarge it.</p><p class="rw desk-only">Hover any ability to read what it does. Keys can be changed in Settings.</p>
+ </div>
+</div>
+
+<div class="modal on" id="start"><div class="dlg wide panel">
+ <h1>Emberfall</h1>
+ <p class="lede">A pocket-sized MMO realm: a village, a haunted wood, a crypt, a mine of living crystal, a sea of islands and isles adrift in the sky. A main story, dozens of side quests, six professions, talents, mounts and five great bosses. Plays with mouse and keys, a controller, or two thumbs.</p>
+ <div id="slots"></div>
+ <div id="pickCls" hidden><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Choose a calling</h3><button class="btn alt sm" id="backSlots">Back to saves</button></div><p class="rw">Every calling starts with a short training session at the yard, so you know your tools before you leave the village.</p><div class="classes" id="classes"></div></div>
+ <p class="fine">An original world inspired by classic MMOs. Characters save in this browser.</p>
+</div></div>
+<div class="modal" id="death"><div class="dlg panel"><h2>You have died.</h2><p>Your spirit drifts back to the start of this land. Enemies that chased you will lose interest.</p><button class="btn" id="bRel">Release spirit</button></div></div>
+<div class="modal" id="cut"><div class="cutw"><canvas id="cutc"></canvas><p id="cutt"></p><div class="cutr"><span id="cutn"></span><div class="row" style="margin:0"><button class="btn alt" id="cutSkip">Skip</button><button class="btn" id="cutNext">Next</button></div></div></div></div>
+<div class="modal" id="help"><div class="dlg panel"><div class="sh"><h2>Controls</h2><button class="x" data-close="help" aria-label="Close">×</button></div>
+<dl class="keys touch-only"><dt>Move</dt><dd>Put your thumb anywhere on the left half of the screen and drag. Or tap the ground to walk there; you'll path around obstacles</dd><dt>Target</dt><dd>Tap an enemy, or the crosshair button to cycle through nearby enemies</dd><dt>Attack</dt><dd>Tap your target again, or press any ability. With no target, abilities pick the nearest enemy and walk you into range</dd><dt>Abilities</dt><dd>The ring of round buttons. Hold one to read what it does. The outer three unlock as you level</dd><dt>Potions</dt><dd>The red and blue buttons at the ends of the ring</dd><dt>Action</dt><dd>The gold button appears beside people, herbs, ore, fishing spots, pages and portals</dd><dt>Map</dt><dd>Tap the minimap to enlarge it. Tap the chat lines for the full log</dd></dl>
+<dl class="keys desk-only"><dt>Move</dt><dd>WASD or the arrow keys, or click the ground</dd><dt>Target</dt><dd>Click an enemy, or Tab to cycle</dd><dt>Attack</dt><dd>Click your target again, or right-click it. Abilities on 1 to 7</dd><dt>Potions</dt><dd>Q for health, E for mana or energy</dd><dt>Interact</dt><dd>F talks to, gathers from or uses whatever is nearest. Or click it</dd><dt>Panels</dt><dd>B pack, L quests, P professions, T talents, K spellbook, H controls, Esc closes. The – on any window minimizes it</dd><dt>Other</dt><dd>R Return Rune, M mount, N novelty ability, J bestiary, O photo mode. From level 20, path abilities sit on 8 and 9, and at level 30 Ember Ascendance on 0. Change any key in Settings. A game controller works too: left stick moves, face buttons and bumpers are abilities</dd></dl>
+<p class="rw">Tips: casting stops if you move. Enemies give up if you run far enough. Bosses mark the ground before they strike it, so step out of the red. People with a gold ! have work for you; a gold ? means you've finished their task.</p>
+<div class="row"><button class="btn" data-close="help">Back to the realm</button><button class="btn alt" id="bIntro">Replay the intro</button><button class="btn alt" id="bWalk2">Walkthrough</button><button class="btn alt" id="bNew">Save and quit to title</button></div></div></div>
+<!-- 1. foundations: helpers, settings, sound, drawing primitives and sprites -->
+<script src="js/engine/core.js"></script>
+<script src="js/engine/settings.js"></script>
+<script src="js/engine/audio.js"></script>
+<script src="js/gfx/shapes.js"></script>
+<script src="js/gfx/sprites.js"></script>
+<!-- 2. the world: navigation, terrain, and one builder per land (data/lands refers to these) -->
+<script src="js/world/nav.js"></script>
+<script src="js/world/terrain.js"></script>
+<script src="js/world/flavour.js"></script>
+<script src="js/world/lands/village.js"></script>
+<script src="js/world/lands/over.js"></script>
+<script src="js/world/lands/north.js"></script>
+<script src="js/world/lands/west.js"></script>
+<script src="js/world/lands/south.js"></script>
+<script src="js/world/lands/border.js"></script>
+<script src="js/world/lands/greywood.js"></script>
+<script src="js/world/lands/intros.js"></script>
+<script src="js/world/lands/crypt.js"></script>
+<script src="js/world/lands/sanc.js"></script>
+<script src="js/world/lands/deep.js"></script>
+<script src="js/world/lands/sea.js"></script>
+<script src="js/world/lands/sky.js"></script>
+<script src="js/world/lands/cinder.js"></script>
+<script src="js/world/lands/star.js"></script>
+<script src="js/world/lands/secrets.js"></script>
+<script src="js/world/lands/descent.js"></script>
+<script src="js/world/lands/interiors.js"></script>
+<script src="js/world/lands/road.js"></script>
+<script src="js/world/lands/capital.js"></script>
+<!-- 3. game data: every table defined once, one file per land (see ARCHITECTURE.md) -->
+<script src="data/world.js"></script>
+<script src="data/lands/over.js"></script>
+<script src="data/lands/green.js"></script>
+<script src="data/lands/hills.js"></script>
+<script src="data/lands/south.js"></script>
+<script src="data/lands/deep.js"></script>
+<script src="data/lands/sea.js"></script>
+<script src="data/lands/sky.js"></script>
+<script src="data/lands/crypt.js"></script>
+<script src="data/lands/sanc.js"></script>
+<script src="data/lands/cinder.js"></script>
+<script src="data/lands/star.js"></script>
+<script src="data/lands/secrets.js"></script>
+<script src="data/lands/descent.js"></script>
+<script src="data/lands/interiors.js"></script>
+<script src="data/lands/road.js"></script>
+<script src="data/lands/capital.js"></script>
+<script src="data/items.js"></script>
+<script src="data/crafting.js"></script>
+<script src="data/classes.js"></script>
+<script src="data/mobs.js"></script>
+<script src="data/quests.js"></script>
+<script src="data/lessons.js"></script>
+<script src="data/meta.js"></script>
+<script src="data/walkthrough.js"></script>
+<script src="data/bestiary.js"></script>
+<script src="data/hirelings.js"></script>
+<script src="data/saga2.js"></script>
+<script src="data/returns.js"></script>
+<script src="data/acts.js"></script>
+<!-- 4. the running game: state, effects, game systems, rendering, interface -->
+<script src="js/gfx/icons.js"></script>
+<script src="js/engine/state.js"></script>
+<script src="js/ui/messages.js"></script>
+<script src="js/gfx/fx.js"></script>
+<script src="js/game/effects.js"></script>
+<script src="js/game/abilities.js"></script>
+<script src="js/game/items.js"></script>
+<script src="js/game/mobs.js"></script>
+<script src="js/game/combat.js"></script>
+<script src="js/game/difficulty.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/progression.js"></script>
+<script src="js/game/quests.js"></script>
+<script src="js/game/lessons.js"></script>
+<script src="js/game/professions.js"></script>
+<script src="js/game/curios.js"></script>
+<script src="js/game/achievements.js"></script>
+<script src="js/game/tutorial.js"></script>
+<script src="js/game/lore.js"></script>
+<script src="js/game/rules.js"></script>
+<script src="js/game/bossmech.js"></script>
+<script src="js/game/questkinds.js"></script>
+<script src="js/game/story.js"></script>
+<script src="js/game/siege.js"></script>
+<script src="js/game/hirelings.js"></script>
+<script src="js/game/lang.js"></script>
+<script src="js/game/caravan.js"></script>
+<script src="js/game/returns.js"></script>
+<script src="js/world/travel.js"></script>
+<script src="js/world/edges.js"></script>
+<script src="js/world/time.js"></script>
+<script src="js/gfx/sight.js"></script>
+<script src="js/gfx/fog.js"></script>
+<script src="js/gfx/blight.js"></script>
+<script src="js/gfx/steam.js"></script>
+<script src="js/gfx/render.js"></script>
+<script src="js/gfx/ambience.js"></script>
+<script src="js/gfx/cutscenes.js"></script>
+<script src="js/ui/dialog.js"></script>
+<script src="js/ui/services.js"></script>
+<script src="js/ui/village.js"></script>
+<script src="js/ui/capital.js"></script>
+<script src="js/ui/minigames.js"></script>
+<script src="js/ui/winterfest.js"></script>
+<script src="js/ui/hireling.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/ui/pack.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/input.js"></script>
+<script src="js/ui/photo.js"></script>
+<script src="js/ui/bestiary.js"></script>
+<script src="js/ui/common.js"></script>
+<script src="js/ui/settings.js"></script>
+<script src="js/ui/walkthrough.js"></script>
+<!-- 5. last: world seeds (they snapshot the finished tables), saves, and the main loop -->
+<script src="js/world/seeds.js"></script>
+<script src="js/game/saves.js"></script>
+<script src="js/main.js"></script>
+</body></html>

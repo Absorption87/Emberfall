@@ -1,0 +1,16 @@
+{
+  "name": "emberfall-tools",
+  "private": true,
+  "description": "Developer checks for Emberfall. Not needed to play or host the game.",
+  "scripts": {
+    "check": "node check.js ../..",
+    "format": "prettier --write \"../../js/**/*.js\" ../../css/game.css"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "acorn-walk": "^8.3.4",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0"
+  }
+}
